@@ -1,10 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { useMotionValue } from 'framer-motion'
 
 export const EASE = [0.65, 0, 0.35, 1]
 
-// El scrubbing por scroll (vídeos y contador), el preloader y las apariciones funcionan SIEMPRE,
-// aunque el equipo tenga activado "reducir movimiento".
+// ORDENADOR: el scrubbing por scroll (vídeos y contador), el preloader y las apariciones funcionan SIEMPRE,
+// aunque el equipo tenga activado "reducir movimiento" (allí nada se mueve si no se usa la rueda).
+// MÓVIL Y TABLETA: el scroll solo baja, los vídeos se reproducen solos (VideoAuto.jsx) y, con
+// "reducir movimiento", se ven imágenes fijas.
 // Solo para pruebas: con ?estatico en la dirección se ve la versión sin animaciones.
 const ESTATICO = typeof location !== 'undefined' && /[?&]estatico\b/.test(location.search)
 
@@ -16,9 +18,33 @@ export function silenciar(v) {
   v.volume = 0
 }
 
-/** true solo si se pide la versión estática con ?estatico. */
+function useMedia(consulta) {
+  return useSyncExternalStore(
+    (avisar) => {
+      const m = window.matchMedia(consulta)
+      m.addEventListener('change', avisar)
+      return () => m.removeEventListener('change', avisar)
+    },
+    () => window.matchMedia(consulta).matches,
+  )
+}
+
+/** true en móviles y tabletas (pantalla estrecha o táctil): versión sin vídeos ligados al scroll. */
+export function useMovil() {
+  return useMedia('(max-width: 1023px), (pointer: coarse)')
+}
+
+/** true con ?estatico, o en móvil si el usuario ha pedido reducir el movimiento. */
 export function useSinMovimiento() {
-  return ESTATICO
+  const movil = useMovil()
+  const reducido = useMedia('(prefers-reduced-motion: reduce)')
+  return ESTATICO || (movil && reducido)
+}
+
+/** true si los textos deben verse desde el principio, sin animación de entrada. */
+export function useSinEntradas() {
+  const movil = useMovil()
+  return useSinMovimiento() || movil
 }
 
 /**
@@ -26,9 +52,10 @@ export function useSinMovimiento() {
  * Misma "física" que el scrubbing del vídeo del hero: en cada frame recorre
  * un 22 % de la distancia que falta, así que bajar avanza y subir rebobina con inercia suave.
  */
-export function useSuavizado(origen, k = 0.22) {
+export function useSuavizado(origen, activo = true, k = 0.22) {
   const salida = useMotionValue(origen.get())
   useEffect(() => {
+    if (!activo) return
     let raf = 0
     const paso = () => {
       const objetivo = origen.get()
@@ -49,6 +76,6 @@ export function useSuavizado(origen, k = 0.22) {
       quitar()
       cancelAnimationFrame(raf)
     }
-  }, [origen, salida, k])
+  }, [origen, salida, activo, k])
   return salida
 }

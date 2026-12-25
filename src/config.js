@@ -65,6 +65,15 @@ export const BANO_INICIO = 0.6
 export const BANO_VIDEO_RESPALDO =
   'https://raw.githubusercontent.com/alexfp20006-droid/web-ferconstru/main/ban%CC%83o.mp4'
 
+/* Versiones para móvil: 720p, 30 fps y menos de 1,5 MB, sin sonido. Se reproducen solas (VideoAuto.jsx).
+   poster = primer fotograma · posterFin = imagen fija si no se puede reproducir.
+   El del baño ya está recortado desde BANO_INICIO. */
+export const MOVIL = {
+  sala: { src: '/videos/movil-sala.mp4', poster: '/img/movil-sala.jpg' },
+  ladrillos: { src: '/videos/movil-ladrillos.mp4', poster: '/img/movil-ladrillos.jpg', posterFin: '/img/movil-ladrillos-fin.jpg' },
+  bano: { src: '/videos/movil-bano.mp4', poster: '/img/movil-bano.jpg', posterFin: '/img/movil-bano-fin.jpg' },
+}
+
 export const ESPECIALIDADES = [
   ['Reformas integrales', 'Reforma completa de la vivienda, de la distribución a los acabados.'],
   ['Obra nueva', 'Construcción de obra nueva.'],
