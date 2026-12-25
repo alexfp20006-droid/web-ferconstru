@@ -2,6 +2,11 @@
 
 export const EMPRESA = 'Construcciones y Reformas Ferconstru S.L.'
 export const CIUDAD = 'Valladolid'
+// Datos para el aviso legal y la política de privacidad.
+export const CIF = 'B47563531'
+export const DOMICILIO = 'Calle Estío, n.º 9 Bis, 47153 Valladolid'
+// Inscripción en el Registro Mercantil (tomo, folio y hoja). Vacío = no se muestra.
+export const REGISTRO = ''
 export const EXPERIENCIA = 'Más de 30 años de experiencia'
 
 export const TELEFONO = '625 38 44 82'

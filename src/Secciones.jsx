@@ -379,7 +379,8 @@ export function Contacto() {
             </button>
           </div>
           <p className="mt-5 text-xs leading-relaxed text-white/40">
-            El formulario abre WhatsApp o tu correo con el mensaje ya escrito. La web no guarda ningún dato.
+            El formulario abre WhatsApp o tu correo con el mensaje ya escrito. La web no guarda ningún dato. Usaremos tus datos solo para atender tu solicitud:{' '}
+            <a href="/privacidad" className="underline underline-offset-2 hover:text-piedra">política de privacidad</a>.
           </p>
         </form>
       </div>
@@ -387,10 +388,9 @@ export function Contacto() {
       <div className="tec mt-28 flex flex-col gap-3 border-t border-white/12 pt-6 text-white/40 md:flex-row md:justify-between">
         <span>© {ANIO} {EMPRESA} · {CIUDAD}</span>
         <span className="flex gap-5">
-          {/* Pendiente: textos legales (razón social, CIF y domicilio) */}
-          <a href="#" className="hover:text-piedra">Aviso legal</a>
-          <a href="#" className="hover:text-piedra">Privacidad</a>
-          <a href="#" className="hover:text-piedra">Cookies</a>
+          <a href="/aviso-legal" className="hover:text-piedra">Aviso legal</a>
+          <a href="/privacidad" className="hover:text-piedra">Privacidad</a>
+          <a href="/cookies" className="hover:text-piedra">Cookies</a>
         </span>
         <span>41°39′N 4°43′W</span>
       </div>
