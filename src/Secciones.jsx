@@ -1,16 +1,17 @@
-import { useRef, useState } from 'react'
-import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { animate, motion, useInView, useMotionValue, useScroll, useTransform } from 'framer-motion'
 import {
-  BANO_INICIO, BANO_VIDEO, BANO_VIDEO_RESPALDO, CIUDAD, CORREO, EMPRESA, ESPECIALIDADES, EXPERIENCIA, REDES, TELEFONO, TELEFONO_LINK, mailLink, usuarioDe, waLink,
+  BANO_INICIO, BANO_VIDEO, BANO_VIDEO_RESPALDO, CIUDAD, CORREO, EMPRESA, ESPECIALIDADES, EXPERIENCIA, MOVIL, REDES, TELEFONO, TELEFONO_LINK, mailLink, usuarioDe, waLink,
 } from './config.js'
-import { EASE, useSinMovimiento, useSuavizado } from './movimiento.js'
+import { EASE, useMovil, useSinEntradas, useSinMovimiento, useSuavizado } from './movimiento.js'
+import VideoAuto from './VideoAuto.jsx'
 import VideoScroll, { Ventana } from './VideoScroll.jsx'
 
 const ANIO = new Date().getFullYear()
 
 /* Aparición suave al entrar en pantalla */
 function Rev({ children, delay = 0, className = '', as = 'div' }) {
-  const sin = useSinMovimiento()
+  const sin = useSinEntradas()
   const M = motion[as]
   return (
     <M
@@ -146,18 +147,66 @@ function VideoTrayectoria({ sin }) {
   )
 }
 
+/* Móvil: una pantalla con scroll normal. Titular y contador se ven a la vez; el vídeo se reproduce solo. */
+function TrayectoriaMovil({ sin }) {
+  const cifra = useRef(null)
+  const visto = useInView(cifra, { once: true, amount: 0.5 })
+  const n = useMotionValue(sin ? 30 : 0)
+  const texto = useTransform(n, (x) => String(Math.round(x)).padStart(2, '0'))
+
+  useEffect(() => {
+    if (sin) return n.set(30)
+    if (!visto) return
+    const a = animate(n, 30, { duration: 1, ease: 'easeOut' })
+    return () => a.stop()
+  }, [sin, visto, n])
+
+  return (
+    <div data-oscuro="transparente" className="relative overflow-hidden bg-[#141414] text-white">
+      <Ventana columna="lg:col-start-8">
+        <VideoAuto {...MOVIL.bano} fijo={sin} />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/85 via-[#141414]/50 to-[#141414]/80 lg:hidden" />
+      </Ventana>
+      <div className="relative flex min-h-svh flex-col justify-between gap-12 px-6 pb-8 pt-28 md:px-10 lg:w-1/2 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:gap-8 [@media(max-height:500px)]:pt-24">
+        <div className="border-t border-white/25 pt-6 [@media(max-height:500px)]:flex-1">
+          <p className="tec text-white/75">(01) Trayectoria</p>
+          <p className="mt-5 max-w-2xl text-[clamp(21px,5.8vw,40px)] [@media(max-height:500px)]:text-[22px] font-medium leading-[1.15] tracking-[-0.03em]">
+            Una empresa de {CIUDAD} dedicada a la construcción y a la reforma: obra nueva, reformas integrales, cubiertas e impermeabilizaciones.
+          </p>
+        </div>
+        <div>
+          <p className="tec text-white/75">Años en el sector</p>
+          <p
+            ref={cifra}
+            role="img"
+            className="mt-3 flex items-start font-light leading-[0.8] tracking-[-0.06em] text-[clamp(112px,34vw,240px)] [@media(max-height:500px)]:text-[112px]"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+            aria-label="Más de 30 años"
+          >
+            <motion.span>{texto}</motion.span>
+            <span className="mt-[0.08em] text-[0.35em] text-arena">+</span>
+          </p>
+          <p className="mt-6 text-lg font-medium tracking-[-0.01em]">{EXPERIENCIA}.</p>
+          <span className="tec mt-6 inline-block border border-white/40 px-3 py-2.5">Se garantizan acabados profesionales</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function Trayectoria() {
   const sin = useSinMovimiento()
+  const movil = useMovil()
   return (
     <section id="trayectoria">
-      <VideoTrayectoria sin={sin} />
+      {movil ? <TrayectoriaMovil sin={sin} /> : <VideoTrayectoria sin={sin} />}
     </section>
   )
 }
 
 /* ───────────── 02 · Especialidades ───────────── */
 export function Especialidades() {
-  const sin = useSinMovimiento()
+  const sin = useSinEntradas()
   return (
     <section id="especialidades" className="bg-piedra px-6 py-28 md:px-10 md:py-40">
       <div className="grid grid-cols-12 gap-x-6 border-t border-carbon/15 pt-6">
@@ -204,7 +253,7 @@ export function Especialidades() {
 
 /* ───────────── 03 · Más sobre nosotros ───────────── */
 function Redes() {
-  const sin = useSinMovimiento()
+  const sin = useSinEntradas()
   const redes = [
     ['TikTok', REDES.tiktok],
     ['Instagram', REDES.instagram],

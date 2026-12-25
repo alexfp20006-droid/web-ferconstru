@@ -1,7 +1,8 @@
 import { forwardRef } from 'react'
 import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion'
-import { EXPERIENCIA, HERO_VIDEO, HERO_VIDEO_RESPALDO, MENU, waLink } from './config.js'
-import { EASE, useSuavizado } from './movimiento.js'
+import { EXPERIENCIA, HERO_VIDEO, HERO_VIDEO_RESPALDO, MENU, MOVIL, waLink } from './config.js'
+import { EASE, useMovil, useSinEntradas, useSuavizado } from './movimiento.js'
+import VideoAuto from './VideoAuto.jsx'
 import VideoScroll, { Ventana } from './VideoScroll.jsx'
 
 // El recorrido completo del scroll (0 → 1) se reparte sobre la duración real del vídeo.
@@ -11,8 +12,11 @@ const tiempoHero = (p, duracion) => p * Math.max(0, duracion - 0.05)
  * Hero con vídeo controlado por el scroll (scrubbing).
  * El contenedor mide 330vh; dentro, un bloque sticky de 100vh muestra el vídeo.
  * Al bajar, el vídeo avanza; al subir, rebobina.
+ * En móvil: una sola pantalla, scroll normal y el vídeo se reproduce solo.
  */
 const Hero = forwardRef(function Hero({ listo, sinMovimiento }, ref) {
+  const movil = useMovil()
+  const sinEntradas = useSinEntradas()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
 
   const textoY = useTransform(scrollYProgress, [0, 1], [0, -80])
@@ -20,23 +24,23 @@ const Hero = forwardRef(function Hero({ listo, sinMovimiento }, ref) {
   // Fundido final hacia el fondo de la transición de ladrillos (#141414): sin corte en seco
   const fundido = useTransform(scrollYProgress, [0.86, 1], [0, 1], { clamp: true })
 
-  const suave = useSuavizado(scrollYProgress)
+  const suave = useSuavizado(scrollYProgress, !movil)
   const quieto = useMotionValue(0) // versión ?estatico
 
   const entrada = (d) => ({
-    initial: sinMovimiento ? false : { y: '105%' },
+    initial: sinEntradas ? false : { y: '105%' },
     animate: listo ? { y: '0%' } : undefined,
     transition: { duration: 1.1, ease: EASE, delay: d },
   })
   const aparece = (d) => ({
-    initial: sinMovimiento ? false : { opacity: 0, y: 18 },
+    initial: sinEntradas ? false : { opacity: 0, y: 18 },
     animate: listo ? { opacity: 1, y: 0 } : undefined,
     transition: { duration: 0.9, ease: EASE, delay: d },
   })
 
   return (
-    <section id="inicio" ref={ref} data-oscuro="transparente" className={`relative bg-[#141414] ${sinMovimiento ? 'h-svh' : 'h-[330vh]'}`}>
-      <div className="sticky top-0 h-svh overflow-hidden text-white">
+    <section id="inicio" ref={ref} data-oscuro="transparente" className={`relative bg-[#141414] ${movil ? '' : sinMovimiento ? 'h-svh' : 'h-[330vh]'}`}>
+      <div className={`${movil ? 'relative' : 'sticky top-0 h-svh'} overflow-hidden text-white`}>
         {/*
           ───────────── VÍDEO DEL HERO ─────────────
           Rutas en src/config.js:
@@ -47,7 +51,9 @@ const Hero = forwardRef(function Hero({ listo, sinMovimiento }, ref) {
             ffmpeg -i original.mp4 -an -c:v libx264 -pix_fmt yuv420p -g 1 -crf 23 -movflags +faststart reforma-led.mp4
         */}
         <Ventana columna="lg:col-start-6">
-          <VideoScroll progreso={sinMovimiento ? quieto : suave} tiempo={tiempoHero} src={HERO_VIDEO} respaldo={HERO_VIDEO_RESPALDO} />
+          {movil
+            ? <VideoAuto {...MOVIL.sala} fijo={sinMovimiento} prioridad />
+            : <VideoScroll progreso={sinMovimiento ? quieto : suave} tiempo={tiempoHero} src={HERO_VIDEO} respaldo={HERO_VIDEO_RESPALDO} />}
           <div className="absolute inset-0 bg-black/20 lg:bg-black/10" />
         </Ventana>
 
@@ -63,7 +69,7 @@ const Hero = forwardRef(function Hero({ listo, sinMovimiento }, ref) {
             <motion.span
               key={i}
               className={`origin-top border-l border-white/[0.06] ${i >= 4 ? 'hidden md:block' : ''} ${i === 3 ? 'border-r md:border-r-0' : ''} ${i === 11 ? 'border-r' : ''}`}
-              initial={sinMovimiento ? false : { scaleY: 0 }}
+              initial={sinEntradas ? false : { scaleY: 0 }}
               animate={listo ? { scaleY: 1 } : undefined}
               transition={{ duration: 1.4, ease: EASE, delay: 0.05 + i * 0.05 }}
             />
@@ -71,7 +77,7 @@ const Hero = forwardRef(function Hero({ listo, sinMovimiento }, ref) {
         </div>
 
         {/* Contenido */}
-        <motion.div style={{ y: sinMovimiento ? 0 : textoY }} className="relative z-10 grid h-full grid-cols-12 gap-x-6 px-6 pb-24 pt-28 md:px-10">
+        <motion.div style={{ y: sinEntradas ? 0 : textoY }} className={`relative z-10 grid grid-cols-12 gap-x-6 px-6 pt-28 md:px-10 ${movil ? 'min-h-svh pb-10' : 'h-full pb-24'}`}>
           <div className="col-span-12 self-end md:col-span-6 lg:col-span-5">
             <motion.p {...aparece(0.15)} className="tec mb-7 text-arena">Valladolid — Construcción y reformas</motion.p>
             <h1 className="text-[clamp(35px,11.5vw,64px)] md:text-[clamp(40px,5.2vw,92px)] font-medium leading-[0.92] tracking-[-0.045em]">
@@ -115,10 +121,10 @@ const Hero = forwardRef(function Hero({ listo, sinMovimiento }, ref) {
         </motion.div>
 
         {/* Fundido hacia la sección de ladrillos */}
-        {!sinMovimiento && <motion.div className="pointer-events-none absolute inset-0 z-20 bg-[#141414]" style={{ opacity: fundido }} />}
+        {!sinEntradas && <motion.div className="pointer-events-none absolute inset-0 z-20 bg-[#141414]" style={{ opacity: fundido }} />}
 
         {/* Pie: indicación de scroll y coordenadas */}
-        {!sinMovimiento && <motion.div {...aparece(0.8)} className="absolute inset-x-0 bottom-0 z-10 px-6 pb-6 md:px-10" aria-hidden="true">
+        {!sinEntradas && <motion.div {...aparece(0.8)} className="absolute inset-x-0 bottom-0 z-10 px-6 pb-6 md:px-10" aria-hidden="true">
           <div className="tec flex items-center justify-between text-white/55">
             {!sinMovimiento && <motion.span style={{ opacity: pista }}>Desliza<span className="hidden sm:inline"> para recorrer la obra</span> ↓</motion.span>}
             <span className="hidden sm:inline">41°39′N 4°43′W</span>

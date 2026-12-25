@@ -4,7 +4,7 @@ import Hero from './Hero.jsx'
 import Ladrillos from './Ladrillos.jsx'
 import { Contacto, Especialidades, Trayectoria } from './Secciones.jsx'
 import { CIUDAD, EMPRESA, MENU, TELEFONO, TELEFONO_LINK, waLink } from './config.js'
-import { EASE, useSinMovimiento } from './movimiento.js'
+import { EASE, useMovil, useSinEntradas, useSinMovimiento } from './movimiento.js'
 
 const LOGO = '/img/logo-800.webp'
 // El logo original (color) se vuelve monocromo al llegar a la barra.
@@ -14,7 +14,10 @@ const F_NEGRO = 'brightness(0) invert(0)'
 
 export default function App() {
   const sinMovimiento = useSinMovimiento()
-  const [listo, setListo] = useState(sinMovimiento) // false mientras se ve el preloader
+  const movil = useMovil()
+  const sinEntradas = useSinEntradas()
+  const [listo, setListo] = useState(sinEntradas) // false mientras se ve el preloader (solo en ordenador)
+  const velo = movil ? '' : 'backdrop-blur-md' // en móvil, barra sin desenfoque: fondo más opaco
   const [sobreOscuro, setSobreOscuro] = useState(true)
   const [enPie, setEnPie] = useState(false)
   const [desplazado, setDesplazado] = useState(false)
@@ -95,12 +98,12 @@ export default function App() {
                 menu
                   ? 'border-transparent'
                   : enPie
-                    ? 'border-white/12 bg-carbon/85 backdrop-blur-md'
+                    ? `border-white/12 ${movil ? 'bg-carbon' : 'bg-carbon/85'} ${velo}`
                     : desplazado
-                      ? 'border-white/10 bg-black/25 backdrop-blur-md' // sobre vídeos: velo oscuro desenfocado
+                      ? `border-white/10 ${movil ? 'bg-[#141414]/95' : 'bg-black/25'} ${velo}` // sobre vídeos: velo oscuro desenfocado
                       : 'border-transparent'
               }`
-            : 'border-b border-carbon/15 bg-piedra/90 text-carbon backdrop-blur-md'
+            : `border-b border-carbon/15 ${movil ? 'bg-piedra' : 'bg-piedra/90'} text-carbon ${velo}`
         }`}
       >
         <div className="flex h-20 items-center justify-between px-6 md:px-10">
@@ -111,9 +114,9 @@ export default function App() {
                 src={LOGO}
                 alt={EMPRESA}
                 className="h-full w-auto"
-                initial={{ filter: sinMovimiento ? (claro ? F_BLANCO : F_NEGRO) : F_COLOR }}
+                initial={{ filter: sinEntradas ? (claro ? F_BLANCO : F_NEGRO) : F_COLOR }}
                 animate={{ filter: claro ? F_BLANCO : F_NEGRO }}
-                transition={{ layout: { duration: 0.8, ease: EASE }, filter: { duration: sinMovimiento ? 0 : 0.8, ease: EASE } }}
+                transition={{ layout: { duration: 0.8, ease: EASE }, filter: { duration: sinEntradas ? 0 : 0.8, ease: EASE } }}
               />
             )}
           </a>
