@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --color-piedra: #EAE6DF;   /* fondo principal: piedra / microcemento cálido */
+  --color-carbon: #161616;   /* textos principales y secciones oscuras */
+  --color-arena: #C5B8A5;    /* acento madera / arena */
+  --font-sans: "Inter Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ease-arq: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html { background: var(--color-piedra); -webkit-font-smoothing: antialiased; }
+body { color: var(--color-carbon); }
+::selection { background: var(--color-arena); color: var(--color-carbon); }
+:focus-visible { outline: 1px solid var(--color-arena); outline-offset: 4px; }
+
+/* Etiquetas técnicas pequeñas */
+.tec { font-size: 11px; line-height: 1.4; letter-spacing: 0.14em; text-transform: uppercase; font-feature-settings: "tnum"; }
