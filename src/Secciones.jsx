@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
+import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion'
 import {
   BANO_INICIO, BANO_VIDEO, BANO_VIDEO_RESPALDO, CIUDAD, CORREO, EMPRESA, ESPECIALIDADES, EXPERIENCIA, REDES, TELEFONO, TELEFONO_LINK, mailLink, usuarioDe, waLink,
 } from './config.js'
-import { EASE, silenciar, useSinMovimiento, useSuavizado } from './movimiento.js'
+import { EASE, useSinMovimiento, useSuavizado } from './movimiento.js'
+import VideoScroll, { Ventana } from './VideoScroll.jsx'
 
 const ANIO = new Date().getFullYear()
 
@@ -40,35 +41,21 @@ const FIN_VIDEO = 0.667 //           0 → 0,667  el vídeo avanza (y rebobina a
 const OSCURO = [0.667, 0.82] //      el último fotograma se queda congelado y se oscurece
 const CUENTA = [0.7, 0.94] //        el contador sube de 00 a 30 ligado al scroll
 
+// Progreso → segundo del vídeo, empezando en BANO_INICIO (sin primer plano inicial).
+// Pasado FIN_VIDEO queda congelado en el último fotograma.
+const tiempoBano = (x, duracion) => {
+  const fin = Math.max(0, duracion - 0.05)
+  const inicio = Math.min(BANO_INICIO, fin)
+  return inicio + Math.min(1, Math.max(0, x) / FIN_VIDEO) * (fin - inicio)
+}
+
 function VideoTrayectoria({ sin }) {
   const ref = useRef(null)
-  const videoRef = useRef(null)
-  const [hayVideo, setHayVideo] = useState(false)
-  const duracion = useRef(0)
-  const pendiente = useRef(null)
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const suave = useSuavizado(scrollYProgress) // misma física que el hero
   const fijo = useMotionValue(1) // sin animaciones: estado final
   const p = sin ? fijo : suave
-
-  // Vídeo: el progreso fija currentTime. Pasado FIN_VIDEO queda congelado en el último fotograma.
-  const fijarTiempo = (t) => {
-    const v = videoRef.current
-    if (!v || !duracion.current) return
-    if (v.seeking) pendiente.current = t
-    else v.currentTime = t
-  }
-  // Progreso → segundo del vídeo, empezando en BANO_INICIO (sin primer plano inicial).
-  const tiempoDe = (x) => {
-    const fin = Math.max(0, duracion.current - 0.05)
-    const inicio = Math.min(BANO_INICIO, fin)
-    return inicio + Math.min(1, Math.max(0, x) / FIN_VIDEO) * (fin - inicio)
-  }
-  useMotionValueEvent(p, 'change', (x) => {
-    if (!hayVideo) return
-    fijarTiempo(tiempoDe(x))
-  })
 
   const oscuro = useTransform(p, OSCURO, [0, 0.6], { clamp: true })
   const contadorOp = useTransform(p, [CUENTA[0], CUENTA[0] + 0.07], [0, 1], { clamp: true })
@@ -91,55 +78,31 @@ function VideoTrayectoria({ sin }) {
           Rutas en src/config.js:
             BANO_VIDEO          = '/videos/bano-acabados.mp4'  (archivo en web/public/videos/)
             BANO_VIDEO_RESPALDO = baño.mp4 en GitHub, solo si falla el primero
-          Silencio total: muted + playsInline aquí; defaultMuted y volume = 0 se fijan en silenciar(),
-          porque React no los admite como atributos de la etiqueta.
+          Activación táctil, silencio y recuperación: en VideoScroll.jsx
         */}
-        <motion.video
-          style={{ opacity: entrada }} // aparece poco a poco desde #141414
-          ref={(v) => {
-            videoRef.current = v
-            silenciar(v)
-          }}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-          muted
-          playsInline
-          crossOrigin="anonymous"
-          preload="auto"
-          disablePictureInPicture
-          aria-hidden="true"
-          onLoadedMetadata={(e) => {
-            const v = e.currentTarget
-            silenciar(v)
-            duracion.current = Number.isFinite(v.duration) ? v.duration : 0
-            if (!duracion.current) return
-            setHayVideo(true)
-            const x = p.get()
-            v.currentTime = tiempoDe(x)
-          }}
-          onSeeked={() => {
-            if (pendiente.current == null) return
-            const t = pendiente.current
-            pendiente.current = null
-            fijarTiempo(t)
-          }}
-          onVolumeChange={(e) => silenciar(e.currentTarget)}
-        >
-          <source src={BANO_VIDEO} type="video/mp4" />
-          <source src={BANO_VIDEO_RESPALDO} type="video/mp4" />
-        </motion.video>
+        <Ventana columna="lg:col-start-8">
+          {/* aparece poco a poco desde #141414 */}
+          <VideoScroll progreso={p} tiempo={tiempoBano} src={BANO_VIDEO} respaldo={BANO_VIDEO_RESPALDO} style={{ opacity: entrada }} />
+          {/* Oscurecimiento progresivo al final */}
+          <motion.div className="absolute inset-0 bg-black" style={{ opacity: oscuro }} />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent lg:hidden" />
+        </Ventana>
 
-        {/* Oscurecimiento progresivo al final */}
-        <motion.div className="absolute inset-0 bg-black" style={{ opacity: oscuro }} />
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
+        {/* Retícula arquitectónica (ordenador) */}
+        <div className="pointer-events-none absolute inset-0 hidden grid-cols-12 px-10 lg:grid" aria-hidden="true">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span key={i} className={`border-l border-white/[0.06] ${i === 11 ? 'border-r' : ''}`} />
+          ))}
+        </div>
 
         {/* (01) Trayectoria: titular arriba, dentro del vídeo; se desvanece al llegar el contador */}
         <motion.div
-          className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#141414]/80 via-[#141414]/35 to-transparent px-6 pb-28 pt-28 md:px-10 md:pt-32"
+          className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#141414]/80 via-[#141414]/35 to-transparent px-6 pb-28 pt-28 md:px-10 md:pt-32 lg:right-1/2 lg:bg-none lg:pr-3"
           style={{ opacity: titularOp, y: titularY }}
         >
           <div className="grid grid-cols-12 gap-x-6 border-t border-white/15 pt-6">
-            <p className="tec col-span-12 text-white/60 md:col-span-3">(01) Trayectoria</p>
-            <p className="col-span-12 mt-6 max-w-4xl text-[clamp(22px,2.8vw,44px)] font-medium leading-[1.1] tracking-[-0.03em] text-white md:col-span-9 md:mt-0">
+            <p className="tec col-span-12 text-white/60 md:col-span-3 lg:col-span-12">(01) Trayectoria</p>
+            <p className="col-span-12 mt-6 max-w-4xl text-[clamp(22px,2.8vw,44px)] font-medium leading-[1.1] tracking-[-0.03em] text-white md:col-span-9 md:mt-0 lg:col-span-12 lg:mt-10">
               Una empresa de {CIUDAD} dedicada a la construcción y a la reforma: obra nueva, reformas integrales, cubiertas e impermeabilizaciones.
             </p>
           </div>
@@ -147,13 +110,13 @@ function VideoTrayectoria({ sin }) {
 
         {/* Contador 30+ ligado al scroll */}
         <motion.div
-          className="absolute inset-0 grid place-items-center px-6 text-center"
+          className="absolute inset-0 grid place-items-center px-6 text-center lg:right-1/2 lg:pl-10 lg:pr-3"
           style={{ opacity: contadorOp, y: contadorY }}
         >
           <div>
             <p className="tec text-white/70">Años en el sector</p>
             <p
-              className="mt-3 flex items-start justify-center font-light leading-[0.8] tracking-[-0.06em] text-[clamp(150px,24vw,360px)]"
+              className="mt-3 flex items-start justify-center font-light leading-[0.8] tracking-[-0.06em] text-[clamp(150px,24vw,360px)] lg:text-[clamp(200px,20vw,360px)]"
               style={{ fontVariantNumeric: 'tabular-nums' }}
               aria-label="Más de 30 años"
             >
@@ -165,7 +128,7 @@ function VideoTrayectoria({ sin }) {
         </motion.div>
 
         {/* Pie técnico */}
-        <div className="absolute inset-x-0 bottom-0 px-6 pb-6 md:px-10">
+        <div className="absolute inset-x-0 bottom-0 px-6 pb-6 md:px-10 lg:right-1/2 lg:pr-3">
           <div className="flex items-end justify-between gap-6">
             <span className="tec hidden text-white/60 sm:inline">Reforma integral — Baño</span>
             <motion.span style={{ opacity: selloOp }} className="tec border border-white/40 px-4 py-2.5 text-white">

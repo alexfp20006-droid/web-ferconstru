@@ -1,7 +1,8 @@
 import { useRef } from 'react'
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
+import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion'
 import { LADRILLOS_VIDEO, LADRILLOS_VIDEO_RESPALDO } from './config.js'
-import { silenciar, useSinMovimiento, useSuavizado } from './movimiento.js'
+import { useSinMovimiento, useSuavizado } from './movimiento.js'
+import VideoScroll from './VideoScroll.jsx'
 
 /*
   Transición entre el vídeo de la sala y el del baño (contenedor de 280vh):
@@ -16,27 +17,16 @@ import { silenciar, useSinMovimiento, useSuavizado } from './movimiento.js'
 const ENTRADA = [0, 0.05]
 const FIN_VIDEO = 0.74
 const SALIDA = [0.83, 1]
+const tiempoLadrillos = (x, duracion) => Math.min(1, Math.max(0, x) / FIN_VIDEO) * duracion
 
 export default function Ladrillos() {
   const sin = useSinMovimiento()
   const ref = useRef(null)
-  const videoRef = useRef(null)
-  const duracion = useRef(0) // duración real (video.duration)
-  const pendiente = useRef(null)
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end 0.6'] })
   const suave = useSuavizado(scrollYProgress) // misma física que los otros vídeos
   const fijo = useMotionValue(FIN_VIDEO) // versión ?estatico: nombre completo
   const p = sin ? fijo : suave
-
-  const tiempoDe = (x) => Math.min(1, Math.max(0, x) / FIN_VIDEO) * duracion.current
-  const fijarTiempo = (t) => {
-    const v = videoRef.current
-    if (!v || !duracion.current) return
-    if (v.seeking) pendiente.current = t
-    else v.currentTime = t
-  }
-  useMotionValueEvent(p, 'change', (x) => fijarTiempo(tiempoDe(x)))
 
   const opacidad = useTransform(p, [...ENTRADA, ...SALIDA], [0, 1, 1, 0], { clamp: true })
 
@@ -61,35 +51,13 @@ export default function Ladrillos() {
             punto final. No subirlo: el nombre ocupa casi todo el ancho del vídeo.
           */}
           <div className="relative aspect-video w-full overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_25%,#000_80%,transparent_98%)] [@media(min-aspect-ratio:7/4)]:[mask-image:linear-gradient(to_bottom,#000_80%,transparent_98%)] [@media(min-aspect-ratio:7/4)]:aspect-auto [@media(min-aspect-ratio:7/4)]:h-full">
-            <video
-              ref={(v) => {
-                videoRef.current = v
-                silenciar(v) // muted + defaultMuted + volume = 0
-              }}
-              className="pointer-events-none absolute inset-0 h-full w-full origin-[66.9%_0%] scale-[1.07] object-cover object-center"
-              muted
-              playsInline
-              crossOrigin="anonymous"
-              preload="auto"
-              disablePictureInPicture
-              aria-hidden="true"
-              onLoadedMetadata={(e) => {
-                const v = e.currentTarget
-                silenciar(v)
-                duracion.current = Number.isFinite(v.duration) ? v.duration : 0
-                if (duracion.current) v.currentTime = tiempoDe(p.get())
-              }}
-              onSeeked={() => {
-                if (pendiente.current == null) return
-                const t = pendiente.current
-                pendiente.current = null
-                fijarTiempo(t)
-              }}
-              onVolumeChange={(e) => silenciar(e.currentTarget)}
-            >
-              <source src={LADRILLOS_VIDEO} type="video/mp4" />
-              <source src={LADRILLOS_VIDEO_RESPALDO} type="video/mp4" />
-            </video>
+            <VideoScroll
+              progreso={p}
+              tiempo={tiempoLadrillos}
+              src={LADRILLOS_VIDEO}
+              respaldo={LADRILLOS_VIDEO_RESPALDO}
+              className="origin-[66.9%_0%] scale-[1.07]"
+            />
             {/* Los bordes se funden con mask-image; esta capa solo hace legible la barra superior */}
             <div className="absolute inset-x-0 top-0 hidden h-1/4 bg-gradient-to-b from-[#141414]/70 to-transparent [@media(min-aspect-ratio:7/4)]:block" />
           </div>
