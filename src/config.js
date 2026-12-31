@@ -11,7 +11,7 @@ export const EXPERIENCIA = 'Más de 30 años de experiencia'
 
 export const TELEFONO = '625 38 44 82'
 export const TELEFONO_LINK = 'tel:+34625384482'
-export const CORREO = 'fer-constru@hotmail.com'
+export const CORREO = 'info@construccionesferconstru.es'
 
 const MENSAJE_WA =
   '¡Hola! Me gustaría concertar una cita para estructurar las ideas que tengo en mente y que me deis un presupuesto.'
@@ -82,7 +82,7 @@ export const ESPECIALIDADES = [
   ['Impermeabilizaciones', 'Impermeabilización de cubiertas, terrazas y otras superficies.'],
   ['Cerramientos', 'Muros perimetrales, vallados de fincas y delimitación de parcelas.'],
   ['Construcción y albañilería', 'Trabajos de albañilería y construcción en general.'],
-  ['Excavaciones', 'Excavaciones para obra.'],
+  ['Fontanería y electricidad', 'Instalaciones completas, renovación de redes de agua y saneamiento, cuadros eléctricos e iluminación en reformas integrales y locales.'],
   ['Mantenimiento y reparaciones', 'Mantenimiento preventivo y reparaciones en edificios y comunidades.'],
 ]
 
