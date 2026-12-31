@@ -92,4 +92,5 @@ export const MENU = [
   ['02', 'Obra nueva', '#especialidades'],
   ['03', 'Especialidades', '#especialidades'],
   ['04', 'Contacto', '#contacto'],
+  ['05', 'Redes sociales', '#redes'],
 ]

@@ -261,13 +261,13 @@ function Redes() {
   ].filter(([, url]) => url)
   if (!redes.length) return null
   return (
-    <section id="nosotros" aria-labelledby="titulo-nosotros" className="grid grid-cols-12 gap-x-6 border-t border-white/15 pt-6">
+    <section id="redes" aria-labelledby="titulo-redes" className="grid scroll-mt-28 grid-cols-12 gap-x-6 border-t border-white/15 pt-6">
       <div className="col-span-12 md:col-span-3">
         <Etiqueta n="03" oscuro>Más sobre nosotros</Etiqueta>
       </div>
       <div className="col-span-12 mt-10 md:col-span-9 md:mt-0">
         <Rev>
-          <h2 id="titulo-nosotros" className="text-[clamp(40px,6vw,96px)] font-medium leading-[0.92] tracking-[-0.05em]">
+          <h2 id="titulo-redes" className="text-[clamp(40px,6vw,96px)] font-medium leading-[0.92] tracking-[-0.05em]">
             Nuestro día a día en obra
           </h2>
         </Rev>

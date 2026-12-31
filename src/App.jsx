@@ -4,7 +4,7 @@ import Hero from './Hero.jsx'
 import Ladrillos from './Ladrillos.jsx'
 import { Contacto, Especialidades, Trayectoria } from './Secciones.jsx'
 import { CIUDAD, EMPRESA, MENU, TELEFONO, TELEFONO_LINK, waLink } from './config.js'
-import { EASE, useMovil, useSinEntradas, useSinMovimiento } from './movimiento.js'
+import { EASE, irASeccion, useMovil, useSinEntradas, useSinMovimiento } from './movimiento.js'
 
 const LOGO = '/img/logo-800.webp'
 // El logo original (color) se vuelve monocromo al llegar a la barra.
@@ -35,6 +35,20 @@ export default function App() {
       clearTimeout(t)
       document.documentElement.style.overflow = '' // pase lo que pase, el scroll queda libre
     }
+  }, [listo])
+
+  // Enlaces directos (…/#redes, …/#contacto): React pinta las secciones después de que el navegador
+  // busque la dirección, así que se baja aquí, al terminar la entrada. Se ajusta cuando carga la tipografía.
+  useEffect(() => {
+    const destino = listo && document.getElementById(location.hash.slice(1))
+    if (!destino) return
+    destino.scrollIntoView({ behavior: 'instant' })
+    const y = window.scrollY
+    let vigente = true
+    document.fonts?.ready.then(() => {
+      if (vigente && Math.abs(window.scrollY - y) < 5) destino.scrollIntoView({ behavior: 'instant' })
+    })
+    return () => { vigente = false }
   }, [listo])
 
   // La barra cambia de tono según la sección que tenga debajo.
@@ -145,7 +159,7 @@ export default function App() {
             <ul className="border-b border-white/15">
               {MENU.map(([n, t, href]) => (
                 <li key={n} className="border-t border-white/15">
-                  <a href={href} onClick={() => setMenu(false)} className="flex items-baseline gap-5 py-5 text-3xl font-medium tracking-[-0.03em]">
+                  <a href={href} onClick={(e) => { setMenu(false); irASeccion(e) }} className="flex items-baseline gap-5 py-5 text-3xl font-medium tracking-[-0.03em]">
                     <span className="tec text-white/45">{n}</span>{t}
                   </a>
                 </li>

@@ -1,7 +1,7 @@
 import { forwardRef } from 'react'
 import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion'
 import { EXPERIENCIA, HERO_VIDEO, HERO_VIDEO_RESPALDO, MENU, MOVIL, waLink } from './config.js'
-import { EASE, useMovil, useSinEntradas, useSuavizado } from './movimiento.js'
+import { EASE, irASeccion, useMovil, useSinEntradas, useSuavizado } from './movimiento.js'
 import VideoAuto from './VideoAuto.jsx'
 import VideoScroll, { Ventana } from './VideoScroll.jsx'
 
@@ -96,13 +96,18 @@ const Hero = forwardRef(function Hero({ listo, sinMovimiento }, ref) {
             >
               Iniciar Proyecto <span aria-hidden="true">→</span>
             </motion.a>
+            {/* Accesos directos en móvil, donde el índice de la derecha no se muestra */}
+            <motion.nav {...aparece(0.7)} aria-label="Accesos directos" className="mt-3 flex justify-between text-sm text-white/75 md:hidden">
+              <a href="#redes" onClick={irASeccion} className="py-3 pr-4">Redes sociales <span aria-hidden="true">↓</span></a>
+              <a href="#contacto" onClick={irASeccion} className="py-3 pl-4">Contacto <span aria-hidden="true">↓</span></a>
+            </motion.nav>
           </div>
 
           <motion.nav {...aparece(0.55)} aria-label="Secciones" className="col-span-3 col-start-10 hidden self-end md:block">
             <ul className="border-b border-white/15">
               {MENU.map(([n, t, href]) => (
                 <li key={n} className="border-t border-white/15">
-                  <a href={href} className="group flex items-baseline gap-5 py-3.5 text-sm">
+                  <a href={href} onClick={irASeccion} className="group flex items-baseline gap-5 py-3.5 text-sm">
                     <span className="tec text-white/45">{n}</span>
                     <span className="transition-all duration-500 group-hover:translate-x-1.5 group-hover:text-arena">{t}</span>
                   </a>

@@ -10,6 +10,19 @@ export const EASE = [0.65, 0, 0.35, 1]
 // Solo para pruebas: con ?estatico en la dirección se ve la versión sin animaciones.
 const ESTATICO = typeof location !== 'undefined' && /[?&]estatico\b/.test(location.search)
 
+/**
+ * Desplazamiento suave a una sección al pulsar un enlace interno (href="#redes", "#contacto"…).
+ * Si la sección no existe, el enlace se comporta como siempre.
+ */
+export function irASeccion(e) {
+  const hash = e.currentTarget.getAttribute('href')
+  const destino = document.getElementById(hash.slice(1))
+  if (!destino) return
+  e.preventDefault()
+  history.replaceState(null, '', hash)
+  destino.scrollIntoView({ behavior: 'smooth' })
+}
+
 /** Silencio total: React no admite defaultMuted ni volume como atributos, se fijan en el elemento. */
 export function silenciar(v) {
   if (!v) return
